@@ -1,0 +1,114 @@
+---
+import Pixel from './Pixel.astro';
+import ToolCan from './ToolCan.astro';
+import { blog, coop, github, projects } from '../data/catalog';
+---
+<section id="projects" aria-labelledby="project-heading">
+  <div class="section-head">
+    <h2 class="rail-title" id="project-heading"><Pixel name="box" color="#ff9845" light="#ffdc71" />开源小卖部</h2>
+    <a class="all-link" href={github + '?tab=repositories&type=source'}>全部仓库 <Pixel name="arrow" size={17}/></a>
+  </div>
+  <div class="shop">
+    <div class="awning" aria-hidden="true">{Array.from({length:28}, () => <span />)}</div>
+    <div class="shelves">
+      {projects.map(project =>
+        <a class="item" href={project.href} target="_blank" rel="noopener noreferrer">
+          <span class="can"><ToolCan index={project.can}/></span>
+          <div class="info">
+            <h3>{project.title} <Pixel name="arrow" size={16}/></h3>
+            <div class="repo">{project.repo}</div>
+            <p>{project.description}</p>
+          </div>
+        </a>
+      )}
+    </div>
+    <div class="counter">
+      <img loading="lazy" width="70" height="70" alt="" src="/rail/orange.svg"/>
+      <div>
+        <h3>柜台后面还有 Coop</h3>
+        <p>自用的桌面 AI 助手。它沿着控件树找按钮，不用每走一步都截一张全屏图。</p>
+      </div>
+      <a class="pixel-btn pale" href={coop.href}>读开发手记 <Pixel name="book" size={17}/></a>
+    </div>
+  </div>
+  <div class="machine">
+    <a href={blog + '/toys/'}><Pixel name="play" size={15} color="#ff7156"/> 去博客逛贩卖机</a>
+    <a href={blog + '/toys/#field-station'}>试试推理调度格物台 <Pixel name="arrow" size={15}/></a>
+  </div>
+</section>
+
+<style>
+  .shop {
+    background:var(--bg-card); border-radius:9px;
+    border:3px solid var(--edge); box-shadow:0 5px var(--edge); overflow:hidden;
+  }
+  .awning { display:flex; position:relative; z-index:1; pointer-events:none; margin-inline:-1px; }
+  .awning span {
+    background:linear-gradient(#fff6da 0 8%, #ffebc9 8% 68%, #edce9f 68% 100%);
+    height:clamp(38px,4vw,55px); flex:1;
+    border-radius:0 0 7px 7px; border-bottom:3px solid var(--navy);
+    box-shadow:0 6px #172e4225;
+  }
+  .awning span:nth-child(odd) {
+    background:linear-gradient(#ff936f 0 8%, #fa6748 8% 68%, #c4422f 68% 100%);
+    border-inline:2px solid var(--navy);
+  }
+  :global([data-theme="dark"]) .awning span { filter:saturate(.89) brightness(.9); }
+  .shelves { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .item {
+    display:grid; grid-template-columns:clamp(54px,5.5vw,82px) minmax(0,1fr);
+    align-items:center; gap:clamp(13px,1.25vw,22px);
+    padding:32px clamp(17px,1.6vw,26px) 28px; position:relative;
+    background:linear-gradient(0deg, var(--bg-paper-deep) 0 7px,var(--border-strong) 7px 9px,transparent 9px);
+    border-bottom:2px solid var(--edge);
+  }
+  .item:not(:nth-child(3n)) { border-right:1px dashed var(--border-strong); }
+  .item:focus-visible { outline-offset:-5px; }
+  .can { display:grid; position:relative; justify-items:center; }
+  .can :global(svg) { width:100%; height:auto; transition:transform .19s steps(4); }
+  .can::after { content:''; width:95%; height:7px; border-radius:50%; background:var(--border-hairline); margin-top:5px; }
+  .item:is(:hover,:focus-visible) .can :global(svg) { transform:translateY(-9px) rotate(-7deg); }
+  .item:is(:hover,:focus-visible) h3 { color:var(--vermilion); }
+  h3 { font:600 clamp(18px,1.4vw,21px)/1.45 var(--font-sans); letter-spacing:0; }
+  .item h3 { display:flex; justify-content:space-between; gap:6px; align-items:center; }
+  h3 :global(svg) { transform:rotate(-45deg); }
+  .repo { color:var(--vermilion); font:13px/1.35 var(--font-mono); margin-top:4px; overflow-wrap:anywhere; }
+  .info p { text-wrap:balance; }
+  .info p,.counter p { margin-top:10px; font-size:14px; line-height:1.8; color:var(--ink-secondary); }
+  .counter {
+    display:flex; align-items:center; gap:20px; background:#ffcf63; color:var(--navy);
+    padding:22px clamp(18px,3vw,36px); box-shadow:inset 0 4px #ffea98,inset 0 -5px #d79342;
+  }
+  .counter h3 { color:var(--navy); font:23px/1.3 var(--pixel); }
+  .counter p { color:#142942; margin-top:3px; }
+  .counter img { height:auto; image-rendering:pixelated; flex-shrink:0; }
+  .counter a { margin-left:auto; flex-shrink:0; }
+  .machine { display:flex; justify-content:space-between; align-items:center; margin-top:22px; flex-wrap:wrap; gap:3px 16px; }
+  .machine a { display:flex; align-items:center; gap:6px; min-height:40px; font-size:15px; font-weight:600; }
+  .machine a:hover { color:var(--vermilion); }
+  @media(max-width:1060px) {
+    .shelves { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .item { grid-template-columns:64px minmax(0,1fr); gap:19px; padding:26px 20px 28px; }
+    .item:not(:nth-child(3n)) { border-right:none; }
+    .item:nth-child(odd) { border-right:1px dashed var(--border-strong); }
+    .awning span:nth-child(n+23) { display:none; }
+  }
+  @media(max-width:700px) {
+    .shelves { grid-template-columns:minmax(0,1fr); }
+    .item { grid-template-columns:clamp(48px,14vw,68px) minmax(0,1fr); gap:16px; padding:22px 17px 26px; }
+    .item:nth-child(odd) { border-right:none; }
+    .awning span:nth-child(n+13) { display:none; }
+    .awning span { height:34px; }
+    .info p { margin-top:6px; line-height:1.65; }
+    .counter { display:grid; grid-template-columns:56px minmax(0,1fr); gap:12px; padding:22px 16px; }
+    .counter img { width:56px; align-self:start; }
+    .counter h3 { font-size:20px; }
+    .counter a { grid-column:2; margin:0; width:fit-content; padding:8px 12px 10px; font-size:14px; }
+    .machine a { font-size:13px; gap:4px; }
+  }
+  @media(max-width:375px) {
+    .item { gap:11px; padding-inline:12px; }
+    .item h3 { font-size:17px; }
+    .repo { font-size:12px; }
+  }
+</style>

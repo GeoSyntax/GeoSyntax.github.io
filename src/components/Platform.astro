@@ -1,0 +1,259 @@
+---
+import Pixel from '../components/Pixel.astro';
+import Sky from '../components/Sky.astro';
+import Hello from '../components/Hello.astro';
+import PlatformRadio from '../components/PlatformRadio.astro';
+import { blog, posts } from '../data/catalog';
+---
+<section class="coast" aria-label="海风站">
+    <div class="landscape">
+      <div class="art" role="img" aria-label="海边的站台，红色电车停在左侧。一位戴耳机的旅客和一只橘猫坐在长椅上，望着帆船和灯塔。"></div>
+      <Sky />
+      <div class="scene-links">
+        <a href={blog + '/posts/'} class="actor train" aria-label="随笔地图">
+          <span class="balloon"><Pixel name="book" color="#fff9e8" light="#937960" />随笔地图</span>
+        </a>
+        <a href="#projects" class="actor tower" aria-label="小卖部，浏览开源项目">
+          <span class="balloon"><Pixel name="box" color="#ffa647" light="#ffde71" />小卖部</span>
+        </a>
+        <a href={blog + '/about/'} class="actor traveler" aria-label="关于我">
+          <span class="balloon"><Pixel name="heart" color="#ff705e" />关于我</span>
+        </a>
+        {posts.length > 0 && <button class="actor cat" popovertarget="cat-pick" aria-label="让橘猫随机挑一篇随笔" title="摸摸橘子，让它挑一篇">
+          <span class="murmur" aria-hidden="true">z<sup>z</sup><sup>z</sup></span>
+          <span class="pet" aria-hidden="true"><Pixel name="heart" color="#fc6754" size={24} /></span>
+        </button>}
+      </div>
+    </div>
+    <div class="greeting">
+      <Hello />
+      <p>折腾网络和 AI 网关，也做些小玩意。</p>
+      <div class="social">
+        <a href="https://github.com/GeoSyntax" target="_blank" rel="noopener noreferrer" title="GitHub · GeoSyntax" aria-label="GitHub 主页">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .7A11.5 11.5 0 0 0 8.36 23.12c.58.1.79-.25.79-.56v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.53-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.35.96.11-.75.4-1.25.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.12-3.04 0 0 .96-.31 3.16 1.18a11 11 0 0 1 5.75 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04a4.42 4.42 0 0 1 1.18 3.09c0 4.41-2.69 5.38-5.25 5.67.42.36.78 1.06.78 2.14v3.18c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z"/>
+          </svg>
+        </a>
+        <a href={blog + '/'} title="个人博客" aria-label="博客首页"><Pixel name="book" size={22} /></a>
+        <a href={blog + '/rss.xml'} title="订阅 RSS" aria-label="订阅 RSS"><Pixel name="rss" size={19} /></a>
+      </div>
+    </div>
+    <div class="dock">
+      <a class="pixel-btn pale wallet" href="#essays" aria-label="查看发车时刻表">
+        <Pixel name="ticket" size={23} color="#ffbc56" light="#162942" />
+        时刻表 <span><b>{posts.length}</b> 篇</span>
+      </a>
+      <PlatformRadio />
+    </div>
+    <button class="back pixel-btn pale" id="leave-photo" hidden><Pixel name="close" size={15} />退出取景</button>
+    <aside id="cat-pick" popover aria-label="橘子的荐读">
+      <div class="cat-top">
+        <Pixel name="heart" color="#ff705e" /> 橘子替你挑了一篇
+        <button popovertarget="cat-pick" popovertargetaction="hide" aria-label="关闭推荐"><Pixel name="close" size={16} /></button>
+      </div>
+      {posts.map(p => <a hidden href={p.href} data-pick={p.id}>
+        <span>{p.title}</span>
+        <small>{p.station} · {p.minutes} 分钟 <Pixel name="arrow" size={16} /></small>
+      </a>)}
+    </aside>
+  </section>
+
+<script>
+
+  const picker = document.getElementById('cat-pick')!;
+  const picks = Array.from(picker.querySelectorAll<HTMLElement>('[data-pick]'));
+  let lastPick: HTMLElement | undefined;
+  picker.addEventListener('beforetoggle', (event) => {
+    if ((event as ToggleEvent).newState !== 'open') return;
+    const choices = picks.length > 1 ? picks.filter(item => item !== lastPick) : picks;
+    lastPick = choices[Math.floor(Math.random() * choices.length)];
+    for (const item of picks) item.hidden = item !== lastPick;
+  });
+  const shutter = document.getElementById('take-photo')!;
+  const back = document.getElementById('leave-photo')!;
+  const coast = document.querySelector<HTMLElement>('.coast')!;
+  let previousScroll = 0;
+  const scene = (active: boolean) => {
+    if (active) previousScroll = scrollY;
+    document.body.classList.toggle('framing', active);
+    document.querySelectorAll<HTMLElement>('.station-header,.dock,.greeting,.scene-links,.concourse,.terminus').forEach(el => el.inert = active);
+    shutter.setAttribute('aria-pressed', String(active));
+    back.hidden = !active;
+    if (active) {
+      window.scrollTo(0, 0);
+      back.focus({preventScroll:true});
+    } else {
+      window.scrollTo({top:previousScroll,behavior:'instant'});
+      shutter.focus({preventScroll:true});
+    }
+  };
+  shutter.addEventListener('click', () => scene(true));
+  coast.addEventListener('click', () => { if (!back.hidden) scene(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !back.hidden) scene(false); });
+</script>
+
+<style>
+  .coast {
+    --label: #fffbee;
+    position:relative; isolation:isolate; overflow:hidden;
+    container: platform / size;
+    height: calc(100vh - var(--nav-height));
+    height: calc(100dvh - var(--nav-height));
+    min-height: 270px;
+    background:#76c5ff;
+    color: #0d2a43;
+  }
+  :global([data-theme=dark]) .coast { color:#fff8dd; background:#02134d; }
+  .landscape, .art, .scene-links { position:absolute; inset:0; }
+  .landscape {
+    inset: auto; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:clamp(100cqw,177.68cqh,125cqw); height:clamp(100cqh,56.28cqw,136cqh);
+  }
+  .art { background: url('/rail/coast-day.webp') center / 100% 100% no-repeat; }
+  :global([data-theme=dark]) .art { background-image:url('/rail/coast-night.webp'); }
+  .greeting { position:absolute; z-index:2; left:0; right:0; top:11.5%; text-align:center; pointer-events:none; }
+  .greeting p { font-size:clamp(16px,min(1.52vw,2.9cqh),26px); font-weight:600; letter-spacing:.025em; line-height:1.7; }
+  .social { display:flex; gap:8px; align-items:center; justify-content:center; margin-top:clamp(4px,1cqh,15px); }
+  .social a { pointer-events:auto; width:42px; height:42px; display:grid; place-items:center; transition:transform .15s steps(3); }
+  .social a:hover { transform:translateY(-4px) scale(1.12); }
+  .actor {
+    display:block; position:absolute; border:0; padding:0; background:transparent; color:var(--navy); cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .actor:focus-visible { outline:none; }
+  .actor:focus-visible .balloon,.cat:focus-visible { outline:3px solid #fff; outline-offset:5px; }
+  .train { left:4%; top:42%; width:27%; height:37%; --pin:75%; --label:#ffd158; }
+  .tower { left:60%; top:48.5%; width:11%; height:12%; }
+  .traveler { left:70.7%; top:41.5%; width:21%; height:39%; --pin:34%; }
+  .cat { left:61%; top:65%; width:8.5%; height:17%; }
+  .balloon {
+    display:flex; gap:8px; position:absolute; bottom:100%; left:var(--pin,50%); align-items:center;
+    transform:translateX(-50%);
+    white-space:nowrap; width:max-content; padding:9px 15px 10px;
+    font: 600 clamp(14px,1.06vw,19px)/1.42 var(--font-sans);
+    letter-spacing:.03em;
+    background-color:var(--label); border:3px solid var(--navy); border-radius:7px;
+    box-shadow:0 3px 0 #142840, inset 0 -3px 0 #6c461726;
+    filter:drop-shadow(0 3px 0 #192d4626);
+    transition:bottom .19s steps(4),background-color .15s;
+  }
+  .balloon::before,.balloon::after {
+    content:''; position:absolute; left:50%; transform:translateX(-50%); top:100%; width:24px; height:16px;
+    background:var(--navy); clip-path:polygon(0 0,100% 0,100% 50%,78% 50%,78% 75%,61% 75%,61% 100%,39% 100%,39% 75%,22% 75%,22% 50%,0 50%);
+  }
+  .balloon::after { background:var(--label); width:18px; height:14px; top:calc(100% - 4px); }
+  .actor:is(:hover,:focus-visible) .balloon { bottom:calc(100% + 7px); --label:#ffdf78; }
+  .murmur,.pet { position:absolute; left:59%; top:-21%; color:white; font: 22px/1 var(--arcade); text-shadow:2px 2px 0 #294362; transform:rotate(-12deg); }
+  .murmur sup { font-size:15px; position:relative; top:-4px; }
+  .murmur sup+sup { font-size:12px; top:-14px; }
+  .murmur { animation: doze 3.6s ease infinite; }
+  @keyframes doze { 50% { translate:4px -6px; opacity:.63; } }
+  .pet { color:var(--navy); visibility:hidden; animation:doze 1.8s infinite; }
+  .cat:is(:hover,:focus-visible,[aria-expanded="true"]) .murmur { visibility:hidden; }
+  .cat:is(:hover,:focus-visible,[aria-expanded="true"]) .pet { visibility:visible; }
+  .dock {
+    position:absolute; inset:auto clamp(16px,3.2vw,54px) clamp(23px,4vh,46px);
+    display:flex; align-items:center; justify-content:space-between; pointer-events:none;
+  }
+  .dock > :global(*) { pointer-events:auto; }
+  .wallet span { font: 13px var(--font-sans); border-left:2px dotted #21314766; padding-left:8px; }
+  .wallet b { color:#a8371f; font:15px var(--arcade); }
+  #cat-pick {
+    position:fixed; inset:50% auto auto 50%; transform:translate(-50%,-50%);
+    width:min(380px, 90vw); margin:0; padding:0; background:#fff8e6;
+    border:3px solid var(--navy); border-radius:7px; box-shadow:0 6px 0 var(--navy); color:var(--navy);
+  }
+  #cat-pick::backdrop { background:#0d203766; }
+  .cat-top { font:20px/1.3 var(--pixel); background:var(--accent); display:flex; align-items:center; gap:10px; padding:8px 16px; border-bottom:2px solid; }
+  .cat-top button { margin-left:auto; border:0; background:transparent; padding:8px; cursor:pointer; }
+  #cat-pick a { display:block; padding:20px; font-size:19px; font-weight:700; }
+  #cat-pick a:hover { color:#a3341b; }
+  #cat-pick small { display:flex; justify-content:space-between; align-items:center; font:14px var(--font-sans); margin-top:18px; padding-top:10px; border-top:2px dashed #a6a18c; }
+  :global(.framing .station-header), :global(.framing .concourse), :global(.framing .terminus) { display:none; }
+  :global(html:has(.framing)) { scroll-behavior: auto; }
+  :global(.framing) .coast { height:100dvh; }
+  :global(.framing) :is(.greeting,.dock,.scene-links) { visibility:hidden; }
+  :global(html:not(.js)) .cat, :global(html:not(.js)) .dock > :global(:not(.wallet)) { display:none; }
+  .back { position:absolute; bottom:16px; right:16px; font-size:13px; animation:fade 3.5s forwards; }
+  .back:hover,.back:focus-visible { animation:none; }
+  @keyframes fade { 0%,60% { opacity:1; } 100% { opacity:.3; } }
+  @container platform (min-aspect-ratio: 20/10) {
+    .greeting { top:6.5%; }
+    .tower { top:49%; }
+  }
+  @container platform (max-aspect-ratio: 137/100) {
+    .landscape { width:clamp(100cqw,100cqh,125cqw); height:clamp(100cqh,100cqw,131cqh); }
+    .art { background-image:url('/rail/coast-day-square.webp'); }
+    :global([data-theme=dark]) .art { background-image:url('/rail/coast-night-square.webp'); }
+    .greeting { top:clamp(7%,calc(41cqh - 28cqw),17%); }
+    .greeting p { font-size:clamp(14px,min(2.6cqw,2.55cqh),21px); }
+    .train { left:4%; width:29%; top:48%; height:28%; --pin:75%; }
+    .tower { left:50%; width:14%; top:50%; height:12%; --pin:43%; }
+    .traveler { left:67%; width:23%; top:48.3%; height:31%; --pin:46%; }
+    .cat { left:56%; width:11%; top:66%; height:11%; }
+    .balloon { padding:7px 10px 8px; font-size:14px; gap:5px; }
+    .balloon :global(svg) { width:17px; height:17px; }
+  }
+  @container platform (max-aspect-ratio: 71/100) {
+    .landscape {
+      top:60%; transform:translate(-50%,-60%);
+      width:max(100cqw,50cqh); height:max(100cqh,200cqw);
+    }
+    .art { background-image:url('/rail/coast-day-small.webp'); }
+    :global([data-theme=dark]) .art { background-image:url('/rail/coast-night-small.webp'); }
+    .greeting { top:clamp(11%,calc(48cqh - 55cqw),20.5%); }
+    .greeting p { font-size:clamp(13px,3.65cqw,21px); margin-top:9px; }
+    .social { margin-top:9px; gap:3px; }
+    .social a :global(svg) { max-width:21px; }
+    .train { left:2%; width:33%; top:55%; height:18%; --pin:51%; }
+    .tower { left:42%; top:51%; width:18%; height:12%; --pin:53%; }
+    .traveler { left:69%; top:57%; width:25%; height:23%; --pin:56%; }
+    .cat { left:49%; top:69%; height:9.5%; width:16%; }
+    .murmur { font-size:17px; left:42%; }
+    .balloon { border-width:2px; }
+  }
+  @container platform (max-width:600px) {
+    .wallet { font-size:13px; padding:6px 10px 9px; gap:5px; }
+    .wallet span { font-size:13px; padding-left:6px; }
+  }
+  @container platform (max-width:560px) and (min-aspect-ratio: 71/100) {
+    .landscape { width:min(112cqw,100cqh); min-width:100cqw; }
+    .greeting { top:10%; }
+    .tower { --pin:0%; top:53%; }
+    .train { --pin:64%; }
+    .traveler { --pin:56%; }
+  }
+  @container platform (max-width:365px), (max-height:530px) {
+    .balloon { font-size:12px; padding:6px 7px; border-width:2px; }
+    .balloon :global(svg) { height:14px; width:14px; }
+    .greeting p { font-size:13px; }
+    .dock { bottom:14px; }
+    .social { margin-top:2px; }
+    .murmur { font-size:15px; }
+  }
+  @container platform (max-width:365px) {
+    .train { --pin:55%; }
+    .tower { top:52%; }
+    .traveler { --pin:50%; }
+  }
+  @container platform (max-height:470px) and (min-aspect-ratio: 105/100) {
+    .greeting { top:5%; }
+    .greeting p { margin-top:0; }
+    .social { margin-top:0; gap:0; }
+    .social a { width:34px; height:32px; }
+    .social a :global(svg) { width:17px; }
+    .train { --pin:56%; }
+    .traveler { --pin:56%; }
+    .tower { --pin:19%; }
+    .dock { bottom:11px; }
+    .dock :global(.pixel-btn) { font-size:12px; padding:4px 9px 6px; }
+    .dock :global(svg) { width:18px; height:18px; }
+    .cat { height:15%; }
+  }
+  @container platform (max-height:350px) {
+    .balloon { padding:4px 7px 5px; }
+    .greeting p { font-size:12px; }
+    .murmur { top:-42%; }
+    .dock { bottom:8px; }
+  }
+</style>

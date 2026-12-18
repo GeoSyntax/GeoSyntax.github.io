@@ -1,0 +1,137 @@
+---
+import '../styles/global.css';
+import '../styles/rail.css';
+import '@fontsource-variable/noto-sans-sc/index.css';
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
+import '@fontsource/silkscreen/latin-400.css';
+
+import Navbar from '../components/Navbar.astro';
+import Platform from '../components/Platform.astro';
+import Timetable from '../components/Timetable.astro';
+import Kiosk from '../components/Kiosk.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import Pixel from '../components/Pixel.astro';
+import { blog, github } from '../data/catalog';
+
+const title = '海风站 · GeoSyntax 个人门户 | 坤舆格物轩';
+const description = '乘红色电车去读网络和 AI 工程随笔，在灯塔下逛逛开源小卖部。这里是 GeoSyntax 的海风站。';
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="author" content="GeoSyntax" />
+    <meta name="description" content={description} />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#fffaf0" />
+    <link rel="canonical" href={Astro.site}/>
+    <link rel="icon" type="image/svg+xml" href="/rail/train.svg"/>
+    <link rel="alternate" type="application/rss+xml" title="坤舆格物轩 · 博客" href={blog + '/rss.xml'}/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:url" content={Astro.site}/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:image" content={new URL('/rail/share.jpg', Astro.site)}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <script is:inline>
+      (() => {
+        const query = new URLSearchParams(location.search).get('theme');
+        let saved;
+        try { saved = localStorage.getItem('kunyu-theme') || localStorage.getItem('kunyu-portal-theme'); } catch {}
+        const theme = query === 'dark' || query === 'light' ? query : saved === 'dark' ? 'dark' : 'light';
+        const root = document.documentElement;
+        root.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#13213a' : '#fffaf0';
+        root.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body id="top" class="at-coast">
+    <a class="skip-link" href="#essays">跳至随笔和项目</a>
+    <Navbar />
+    <main>
+      <Platform />
+      <div class="concourse">
+        <Timetable />
+        <Kiosk />
+      </div>
+    </main>
+    <footer class="terminus">
+      <div>
+        <a class="home" href="#top"><img src="/rail/train.svg" width="34" height="30" alt="" />回到站台</a>
+        <span>© {new Date().getUTCFullYear()} GeoSyntax</span>
+        <nav aria-label="更多入口">
+          <a href={blog + '/'}>博客</a>
+          <a href={blog + '/about/'}>关于我</a>
+          <a href={blog + '/rss.xml'}><Pixel name="rss" size={14}/> RSS</a>
+          <a href={github}>GitHub</a>
+        </nav>
+      </div>
+    </footer>
+    <CommandPalette />
+    <script>
+      // Only carry a deliberately selected appearance to a new blog page.
+      // Keep the RSS URL and the unmodified canonical addresses in the markup.
+      const chosen = () => {
+        try { return localStorage.getItem('kunyu-theme') || localStorage.getItem('kunyu-portal-theme'); }
+        catch { return null; }
+      };
+      const visitTheme = new URLSearchParams(location.search).get('theme');
+      function shareTheme() {
+        if (!chosen() && visitTheme !== 'dark' && visitTheme !== 'light') return;
+        const mode = document.documentElement.dataset.theme;
+        if (mode !== 'dark' && mode !== 'light') return;
+        for (const link of document.links) {
+          const url = new URL(link.href);
+          if (url.origin !== 'https://blog.ghy.ccwu.cc' || !url.pathname.endsWith('/')) continue;
+          url.searchParams.set('theme', mode);
+          link.href = url.href;
+        }
+      }
+      shareTheme();
+      new MutationObserver(shareTheme).observe(document.documentElement, {
+        attributes: true, attributeFilter: ['data-theme'],
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .concourse {
+    background: radial-gradient(var(--dot) 1px, transparent 1px) center / 14px 14px;
+    border-top: 3px solid var(--navy);
+    padding: 0 max(20px, (100% - 1152px)/2) clamp(54px,8vw,108px);
+    --font-sans: var(--font-body);
+    font-family: var(--font-body);
+  }
+  .concourse :global(section) { padding-top:clamp(48px,6vw,84px); scroll-margin-top:var(--nav-height); }
+  .concourse :global(#projects) { scroll-margin-top:calc(var(--nav-height) - 9px); }
+  .concourse :global(.section-head) { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:24px; }
+  .concourse :global(.section-head h2) { display:flex; align-items:center; gap:14px; font-size:clamp(27px,3.4vw,42px); }
+  .concourse :global(.section-head h2 svg) { width:1em; height:1em; }
+  .concourse :global(.all-link) { display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:650; white-space:nowrap; }
+  .concourse :global(.all-link:hover), footer a:hover { color:var(--vermilion); }
+  footer { border-top:2px solid var(--edge); background:var(--station); }
+  footer div, footer nav, footer a { display:flex; align-items:center; gap:18px; }
+  footer div { max-width:1216px; margin:auto; padding:24px 32px; font-size:14px; font-weight:600; }
+  footer a { gap:7px; min-height:36px; }
+  .home { font:18px/1.25 var(--pixel); }
+  footer span { font:13px var(--font-mono); color:var(--ink-muted); }
+  footer nav { margin-left:auto; }
+  @media(max-width:850px) {
+    :global(html:not(.js)) .concourse :global(:is(#essays,#projects)) {
+      scroll-margin-top:calc(var(--nav-height) + 60px);
+    }
+  }
+  @media(max-width:680px) {
+    .concourse { padding-inline:16px; }
+    .concourse :global(.section-head h2) { gap:7px; font-size:clamp(23px,6.6vw,29px); }
+    .concourse :global(.all-link) { font-size:13px; gap:3px; }
+    .concourse :global(.section-head) { margin-bottom:16px; gap:4px; }
+    footer div { flex-wrap:wrap; gap:10px; padding:18px; justify-content:space-between; }
+    footer nav { margin:0; width:100%; justify-content:space-between; }
+  }
+</style>

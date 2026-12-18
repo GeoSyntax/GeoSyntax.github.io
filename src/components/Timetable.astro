@@ -1,0 +1,232 @@
+---
+import Pixel from './Pixel.astro';
+import { blog, posts } from '../data/catalog';
+
+const lines = [
+  { id:'network', name:'网络专线', color:'#ffcc56' },
+  { id:'archive', name:'往期随笔', color:'#80e0bf' },
+];
+const scenes = [[55,72],[421,13],[812,45],[1160,41],[1030,458],[620,473],[110,467]];
+const cards = posts.map((post,i) => {
+  const [x,y] = scenes[(scenes.length - (posts.length - i) % scenes.length) % scenes.length];
+  return { ...post, left: Math.max(0, Math.min(100, (x - 95) / (1536 - 550) * 100)), top: y / (1024 - 280) * 100 };
+});
+---
+<section id="essays" aria-labelledby="timetable-heading">
+  <div class="section-head">
+    <h2 class="rail-title" id="timetable-heading"><Pixel name="ticket" color="#ffcc56" light="#ff8855" />发车时刻表</h2>
+    <a class="all-link" href={blog + '/posts/'}>博客地图 <Pixel name="arrow" size={17}/></a>
+  </div>
+  <div class="schedule">
+    <div class="schedule-panel">
+      <div class="switches" role="group" aria-label="选择随笔线路">
+        {lines.map(line => <button type="button" data-route={line.id} aria-pressed={line.id==='network' ? 'true':'false'}
+            style={'--tab:'+line.color} aria-controls="board">
+          <span class="lamp"></span>{line.name}<small>{String(cards.filter(post=>post.line===line.id).length).padStart(2,'0')}</small>
+        </button>)}
+      </div>
+      <div class="board" id="board">
+        <div class="labels" aria-hidden="true"><span>车次</span><span>到站</span><span>随笔</span><span>车票</span></div>
+        {cards.map((post, i) => (
+          <div class="service" data-line={post.line} data-issue={post.issue} data-active={i===0?'true':'false'}>
+            <a href={post.href} class="destination">
+              <span class="issue">{post.issue}</span><span class="station">{post.station}</span>
+              <span class="duration">{post.minutes} 分钟</span>
+              <span class="title">{post.title} <Pixel name="arrow" size={15}/></span>
+            </a>
+            <button class="preview" type="button" aria-label={'查看' + post.station + '的车票'} aria-controls={'stub-'+post.issue} aria-pressed={i===0?'true':'false'}>
+              <Pixel name="ticket" color="currentColor" light="#162a44" size={21}/>
+            </button>
+          </div>
+        ))}
+      </div>
+      <div class="board-foot">
+        <a href={blog + '/posts/?view=list'}>全部 {posts.length} 篇随笔 <Pixel name="arrow" size={15}/></a>
+        <a href={blog + '/posts/?view=stamps'}><Pixel name="ticket" size={17} color="#ffc95c"/> 我的车票夹</a>
+      </div>
+    </div>
+    <div class="pocket">
+      {cards.map((post,i) => (
+        <article class="pass" id={'stub-'+post.issue} hidden={i!==0} aria-label={post.station + ' · 随笔预览'}>
+          <div class="pass-head"><span>坤舆铁道</span><span>{post.issue}</span></div>
+          <div class="view" style={'--left:'+post.left+'%;--top:'+post.top+'%;'} aria-hidden="true">
+            <span><i></i> {post.station}</span>
+          </div>
+          <div class="ticket-copy">
+            <div class="ticket-meta"><time datetime={post.date}>{post.date.replaceAll('-','.')}</time> · {post.minutes} 分钟</div>
+            <h3><a href={post.href}>{post.title}</a></h3>
+            <p>{post.summary}</p>
+          </div>
+          <div class="perforation">
+            <i aria-hidden="true"></i>
+            <a class="pixel-btn" href={post.href}>开始阅读 <Pixel name="arrow" size={16} /></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const board = document.querySelector<HTMLElement>('#board')!;
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#essays [data-route]')];
+  const rows = [...board.querySelectorAll<HTMLElement>('[data-issue]')];
+  const passes = [...document.querySelectorAll<HTMLElement>('#essays .pass')];
+
+  function preview(row: HTMLElement) {
+    for (const entry of rows) {
+      entry.dataset.active = String(row === entry);
+      entry.querySelector('.preview')!.setAttribute('aria-pressed', String(row === entry));
+    }
+    for (const pass of passes) pass.hidden = pass.id !== 'stub-' + row.dataset.issue;
+  }
+  function switchLine(tab: HTMLButtonElement) {
+    for (const el of tabs) el.setAttribute('aria-pressed', String(el === tab));
+    for (const row of rows) row.hidden = row.dataset.line !== tab.dataset.route;
+    const first = rows.find(row => !row.hidden);
+    if (first) preview(first);
+  }
+  for (const row of rows) {
+    row.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') preview(row);
+    });
+    row.addEventListener('focusin', () => preview(row));
+    row.querySelector('.preview')!.addEventListener('click', () => preview(row));
+  }
+  for (const tab of tabs) tab.addEventListener('click', () => switchLine(tab));
+  switchLine(tabs[0]);
+  // Defer the large island scene until someone moves toward the timetable.
+  const pocket = document.querySelector<HTMLElement>('#essays .pocket')!;
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        pocket.dataset.visible = 'true';
+        observer.disconnect();
+      }
+    }, { rootMargin: '88px 0px' });
+    observer.observe(pocket);
+  } else {
+    pocket.dataset.visible = 'true';
+  }
+</script>
+
+<style>
+  .schedule {
+    display:grid; grid-template-columns:minmax(0,1.56fr) minmax(330px,1fr);
+    align-items:start; gap:clamp(18px,3vw,40px); --board:#19344e;
+  }
+  .schedule-panel {
+    position:relative; background:var(--board); color:#fff8e7;
+    border:3px solid var(--edge); box-shadow:0 5px 0 var(--edge);
+    border-radius:10px; overflow:hidden;
+  }
+  .switches { display:flex; background:#0e233b; padding:10px; gap:8px; }
+  .switches button {
+    font: 21px/1.3 var(--pixel); background:var(--board); flex:1;
+    border:1px solid #4a667b; border-radius:4px; display:flex; gap:11px;
+    align-items:center; justify-content:center; padding:11px 5px; cursor:pointer;
+  }
+  .switches small { font:15px var(--arcade); }
+  .switches button[aria-pressed=true] {
+    color:var(--navy); background:var(--tab); border-color:var(--tab);
+    box-shadow: inset 0 -4px #11264325, inset 0 2px #ffffff75;
+  }
+  .switches button[aria-pressed=false]:hover { border-color:var(--tab); color:var(--tab); }
+  .lamp { width:11px; height:11px; background:var(--tab); box-shadow:0 0 0 2px var(--navy); border-radius:50%; }
+  [aria-pressed=true] .lamp { background:#ff653b; }
+  .board {
+    --columns: 78px 92px minmax(0,1fr); --ctrl:58px;
+    --inset:clamp(14px,1.6vw,22px);
+  }
+  .labels {
+    display:grid; grid-template-columns:var(--columns) var(--ctrl); padding:7px 0 7px var(--inset);
+    letter-spacing:.08em; font-size:12px; font-weight:600; color:#b8d1df; background:#112941;
+  }
+  .labels :last-child { text-align:center; }
+  .service { display:flex; border-top:1px solid #ffffff21; min-height:68px; }
+  .service:nth-child(odd) { background:#ffffff04; }
+  .destination {
+    display:grid; flex:1; min-width:0; align-items:center; grid-template-columns:var(--columns);
+    padding:11px 0 11px var(--inset); line-height:1.65;
+  }
+  .issue { color:#ffd16a; font:16px/1.3 var(--arcade); }
+  .station { font:19px/1.3 var(--pixel); color:#a7e5f0; }
+  .title { font-size:15.5px; font-weight:550; overflow-wrap:anywhere; text-wrap:pretty; }
+  .destination:hover .title { text-decoration:underline; text-underline-offset:4px; }
+  .preview { color:#9bb6c5; border:0; background:none; display:grid; place-items:center; width:var(--ctrl); cursor:pointer; }
+  .service[data-active=true] { background:#264a61; box-shadow: inset 4px 0 var(--accent); }
+  .service[data-active=true] .preview, .preview:hover { color:var(--accent); }
+  .schedule-panel :is(a,button):focus-visible { outline:3px solid #a6e8ff; outline-offset:-4px; }
+  .board-foot { display:flex; align-items:center; justify-content:space-between; background:#10253b; padding:7px 20px; }
+  .board-foot a { min-height:36px; display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:600; }
+  .board-foot a:hover { color:var(--accent); }
+  .duration, .title :global(svg) { display:none; }
+  .pocket { padding:0 2px 0 0; }
+  .pass {
+    color:var(--navy); background:#fffbee; border:3px solid var(--edge); border-radius:8px;
+    box-shadow:0 5px 0 var(--edge); overflow:hidden;
+  }
+  .pass-head {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 22px; background:var(--accent); border-bottom:2px solid var(--navy);
+    font:23px/1.3 var(--pixel); letter-spacing:.05em;
+  }
+  .pass-head span:last-child { font:17px/1 var(--arcade); }
+  .view {
+    position:relative; height:clamp(146px,13.5vw,175px);
+    background: #48bde6 url('/rail/islands.webp') var(--left) var(--top) / auto 366% no-repeat;
+    border-bottom:2px solid var(--navy); image-rendering:pixelated;
+  }
+  :global([data-theme="dark"]) .view { background-image:url('/rail/islands-night.webp'); background-color:#163650; }
+  .pocket:not([data-visible]) .view { background-image:none; }
+  .view span {
+    position:absolute; bottom:13px; left:18px; color:var(--navy); background:#fff9e9; padding:6px 12px;
+    font:19px/1.3 var(--pixel); box-shadow:0 3px 0 var(--navy); border:2px solid; border-radius:3px;
+    display:inline-flex; gap:9px; align-items:center;
+  }
+  .view i { width:12px; height:12px; border-radius:50%; border:2px solid; background:#ff725b; }
+  .ticket-copy { padding:20px 22px; min-height:242px; }
+  .ticket-meta { font:14px/1.35 var(--font-mono); color:#4b5d64; }
+  h3 { color:var(--navy); font:700 clamp(18px,1.52vw,21px)/1.55 var(--font-sans); margin:10px 0 9px; letter-spacing:0; }
+  h3 a:hover { color:#a7371b; }
+  .ticket-copy p { text-wrap:pretty; color:#32485b; font-size:15px; line-height:1.85; }
+  .perforation {
+    position:relative; display:flex; justify-content:space-between; align-items:center; padding:17px 22px 20px;
+    border-top:2px dashed #a1aab1; gap:18px;
+  }
+  .perforation::before, .perforation::after {
+    content:''; width:19px; height:19px; background:var(--edge); position:absolute; top:-11px; left:-10px; border-radius:100%;
+  }
+  .perforation::after { left:auto; right:-10px; }
+  .perforation i { height:31px; flex:1; max-width:132px; background:repeating-linear-gradient(90deg,#192c3d 0 2px, transparent 2px 4px, #192c3d 4px 5px,transparent 5px 8px,#192c3d 8px 12px,transparent 12px 14px,#192c3d 14px 15px, transparent 15px 17px); }
+  :global(html:not(.js)) :is(.preview,.labels,.switches,.pocket) { display:none; }
+  :global(html:not(.js)) .schedule { display:block; }
+  @media(max-width:1040px) {
+    .board { --columns:70px 82px minmax(0,1fr); --ctrl:48px; }
+    .station { font-size:17px; }
+    .ticket-copy { padding:18px; }
+  }
+  @media(max-width:875px) {
+    .schedule { display:block; }
+    .pocket, .labels, .preview { display:none; }
+    .destination { grid-template-columns:auto auto 1fr; gap:7px 12px; padding:16px 18px 17px; }
+    .issue { font-size:15px; }
+    .station { font-size:17px; }
+    .duration { display:block; font:13px var(--font-mono); margin-left:auto; color:#b8d1df; }
+    .title { grid-column:1/-1; line-height:1.65; font-size:16px; }
+    .title :global(svg) { display:inline-block; margin-left:3px; color:var(--accent); vertical-align:middle; }
+    .service[data-active=true] { box-shadow:none; background:transparent; }
+    .service:is(:active,:focus-within) { background:#264a61; }
+    .board-foot { padding-inline:16px; }
+    .switches { padding:8px; gap:6px; }
+    .switches button { font-size:18px; gap:7px; min-height:46px; }
+  }
+  @media(max-width:420px) {
+    .board-foot a, .switches small { font-size:13px; }
+    .switches button { font-size:17px; }
+    .lamp { width:8px; height:8px; }
+    .switches { padding:6px; }
+    .destination, .board-foot { padding-inline:13px; }
+  }
+  @media(max-width:360px) { .switches small { display:none; } .board-foot a { font-size:12px; } }
+</style>

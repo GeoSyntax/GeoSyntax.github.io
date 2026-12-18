@@ -1,0 +1,186 @@
+---
+import Pixel from './Pixel.astro';
+import { blog, github, posts, projects } from '../data/catalog';
+
+const places = [
+  ['个人门户', '#top', 'home 海风站'],
+  ['发车时刻表', '#essays', '文章 列表 归档'],
+  ['开源小卖部', '#projects', '开源项目 工具 小玩意'],
+  ['博客首页', blog + '/', '站台 博客'],
+  ['随笔地图', blog + '/posts/', 'map posts 线路图 网络专线'],
+  ['车票夹', blog + '/posts/?view=stamps', '票夹 收藏 盖章'],
+  ['小玩意贩卖机', blog + '/toys/', 'toys'],
+  ['推理调度格物台', blog + '/toys/#field-station', 'lab 交互'],
+  ['关于我', blog + '/about/', 'about 联络 GeoSyntax'],
+  ['GitHub 主页', github, 'GitHub 联系 代码'],
+];
+const commands = [
+  ['random','随机读一篇','橘猫 猫咪'],
+  ['theme','切换昼夜','深色 浅色 夜间 主题'],
+  ['top','回到页首','顶部'],
+];
+---
+<dialog id="cmdk-overlay" aria-label="站内搜索">
+  <header>
+    <Pixel name="search" size={20}/>
+    <input type="search" id="cmdk-input" aria-label="搜索随笔、项目或输入指令" role="combobox"
+      aria-expanded="true" aria-controls="cmdk-results" aria-autocomplete="list" autofocus autocomplete="off"
+      placeholder="搜索文章、站名或项目" />
+    <button id="cmdk-close" aria-label="关闭搜索">关闭</button>
+  </header>
+  <div id="cmdk-results" role="listbox" aria-label="搜索结果">
+    <div role="group" aria-label="随笔">
+      <h2>随笔</h2>
+      {posts.map((post,i) => (
+        <a id={'essay-'+i} href={post.href} role="option" tabindex="-1" data-match={[...post.tags, post.summary, post.id, post.line === 'network' ? 'cf cdn 加速' : ''].join(' ')}>
+          <span class="index">{post.station}</span>
+          <span>{post.title}</span>
+          <time>{post.date.replaceAll('-', '.')}</time>
+        </a>
+      ))}
+    </div>
+    <div role="group" aria-label="开源项目">
+      <h2>开源项目</h2>
+      {projects.map((project,i) => (
+        <a id={'project-'+i} href={project.href} role="option" tabindex="-1" data-match={project.description}>
+          <Pixel name="box" size={16} /><span>{project.title} · {project.repo}</span>
+        </a>
+      ))}
+    </div>
+    <div role="group" aria-label="站内直达">
+      <h2>站内直达</h2>
+      {places.map(([name,url,keywords],i)=><a id={'go-'+i} href={url} role="option" tabindex="-1" data-match={keywords}><Pixel name="arrow" size={16}/>{name}</a>)}
+    </div>
+    <div role="group" aria-label="指令与彩蛋">
+      <h2>指令与彩蛋</h2>
+      {commands.map(([cmd,title,aliases])=><button id={'cmd-'+cmd} role="option" tabindex="-1" data-cmd={cmd} data-match={aliases}><kbd>{cmd}</kbd>{title}</button>)}
+    </div>
+    <p id="cmdk-empty" hidden>这里没有匹配的车站。试试「网关」或「SQLite」。</p>
+  </div>
+  <footer><span>↑ ↓ 选择 · Enter 前往</span><span>Ctrl / ⌘ K</span></footer>
+</dialog>
+
+<script>
+  const search = document.querySelector<HTMLDialogElement>('#cmdk-overlay')!;
+  const input = search.querySelector<HTMLInputElement>('#cmdk-input')!;
+  const results = search.querySelector<HTMLElement>('#cmdk-results')!;
+  const options = [...results.querySelectorAll<HTMLElement>('[role="option"]')];
+  const groups = [...results.querySelectorAll<HTMLElement>('[role="group"]')];
+  const descriptions = options.map(row => (row.textContent + ' ' + row.dataset.match).toLowerCase());
+  let shown: HTMLElement[] = [], selected = 0;
+
+  function highlight(i: number, scroll = false) {
+    selected = i;
+    for (const opt of options) opt.setAttribute('aria-selected', String(opt === shown[i]));
+    if (shown[i]) {
+      input.setAttribute('aria-activedescendant',shown[i].id);
+      if (scroll) shown[i].scrollIntoView({block:'nearest'});
+    } else input.removeAttribute('aria-activedescendant');
+  }
+
+  function filter() {
+    const query = input.value.trim().toLowerCase();
+    const terms = query.split(/\s+/);
+    shown = options.filter((row,i) => {
+      row.hidden = !terms.every(word => descriptions[i].includes(word));
+      return !row.hidden;
+    });
+    for (const group of groups) group.hidden = !group.querySelector('[role="option"]:not([hidden])');
+    document.getElementById('cmdk-empty')!.hidden = shown.length > 0;
+    results.scrollTop = 0;
+    const exact = shown.findIndex(x => x.dataset.cmd === query);
+    highlight(Math.max(exact, 0), exact >= 0);
+  }
+  function open() {
+    if (document.querySelector('dialog[open]')) return;
+    input.value = '';
+    search.showModal();
+    input.focus();
+    filter();
+  }
+  function run(command: string) {
+    if (command === 'theme') document.getElementById('theme-toggle')?.click();
+    if (command === 'top') window.scrollTo(0,0);
+
+    if (command === 'random') {
+      const essays = [...results.querySelectorAll<HTMLAnchorElement>('a[id^="essay-"]')];
+      const others = essays.filter(link => link.pathname !== location.pathname);
+      const pool = others.length ? others : essays;
+      if (pool.length) location.assign(pool[Math.floor(Math.random()*pool.length)].href);
+    }
+  }
+  for (const item of options) {
+    item.addEventListener('pointermove', () => {
+      if (shown[selected] !== item) highlight(shown.indexOf(item));
+    });
+    item.addEventListener('click', () => {
+      search.close();
+      if (item.dataset.cmd) run(item.dataset.cmd);
+    });
+  }
+  input.addEventListener('input',filter);
+  input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      search.close();
+      return;
+    }
+    if (!shown.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      highlight((selected + (e.key==='ArrowDown'?1:-1) + shown.length)%shown.length,true);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      shown[selected]?.click();
+    }
+  });
+  search.addEventListener('click',e => { if (e.target === search) search.close(); });
+  search.querySelector('#cmdk-close')!.addEventListener('click',()=>search.close());
+  addEventListener('keydown', e => {
+    if (document.body.classList.contains('framing')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (search.open) search.close();
+      else open();
+    }
+  });
+  window.addEventListener('kunyu:open-cmdk', open);
+  window.addEventListener('kunyu:close-cmdk', () => search.close());
+</script>
+
+<style>
+  :global(html:has(dialog[open])) { overflow:hidden; }
+  dialog {
+    margin: min(10vh,100px) auto 0; width:min(665px,94vw); max-width:none; max-height:82dvh;
+    overflow:hidden; padding:0; color:var(--ink-primary); background:var(--station);
+    border:3px solid var(--edge); border-radius:6px; box-shadow:0 6px 0 var(--edge);
+  }
+  dialog[open] { display:flex; flex-direction:column; }
+  dialog::backdrop { background:#07183380; backdrop-filter:blur(4px); }
+  header, footer { display:flex; align-items:center; gap:12px; padding:10px 17px; }
+  header { color:var(--navy); background:var(--accent); border-bottom:2px solid; }
+  input { min-width:0; flex:1; padding:4px; border:0; background:none; color:inherit; outline:none; font-size:17px; }
+  input::placeholder { color:#52432d; }
+  button { border:0; padding:0; background:none; cursor:pointer; }
+  #cmdk-close { min-width:48px; padding:8px 0 8px 10px; border-left:1px solid #13294455; font:600 14px/1.4 var(--font-sans); white-space:nowrap; }
+  #cmdk-results { overflow-y:auto; overscroll-behavior:contain; padding:0 10px 10px; }
+  h2 { margin:14px 12px 5px; font:19px/1.4 var(--pixel); color:var(--ink-muted); }
+  [role=option] {
+    display:flex; gap:15px; width:100%; align-items:center; border:0; padding:11px 12px;
+    color:var(--ink-primary); background:none; text-align:left; font-size:15px; line-height:1.52;
+  }
+  [role=option][aria-selected=true] { background:var(--bg-paper-deep); box-shadow:inset 4px 0 var(--vermilion); }
+  .index { min-width:72px; color:var(--vermilion); font:17px/1.1 var(--pixel); }
+  time { margin-left:auto; font:12px var(--font-mono); color:var(--ink-muted); }
+  kbd { color:var(--vermilion); min-width:60px; }
+  footer { justify-content:space-between; border-top:1px dashed var(--border-strong); font:12px/1.6 var(--font-mono),var(--font-sans); }
+  p { padding:30px 12px; }
+  @media(max-width:620px) {
+    time { display:none; }
+    header { padding:7px 12px; }
+    [role=option] { padding:10px 9px; font-size:14px; gap:7px; }
+    .index { font-size:15px; min-width:62px; }
+    dialog { margin-top:6dvh; }
+  }
+</style>

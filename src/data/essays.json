@@ -1,0 +1,177 @@
+[
+  {
+    "id": "network-01-dns-anycast",
+    "station": "解析台",
+    "minutes": 4,
+    "title": "换成 1.1.1.1，我的博客就会快吗？",
+    "date": "2026-12-18",
+    "tags": [
+      "网络手记",
+      "Cloudflare",
+      "DNS",
+      "Anycast"
+    ],
+    "summary": "一个域名、一枚橙色云朵、两张网络。同一个 IP 为什么能连到不同机房？从解析器到 Anycast，把一次访问画成两张图。"
+  },
+  {
+    "id": "network-02-curl-timing",
+    "station": "测速坡",
+    "minutes": 3,
+    "title": "带宽跑满，网页却迟迟不动。首字节的 600 毫秒去哪了？",
+    "date": "2026-12-18",
+    "tags": [
+      "网络手记",
+      "Cloudflare",
+      "curl",
+      "TTFB"
+    ],
+    "summary": "curl 报出的 DNS、连接、握手和首字节时间，直接相加会把同一段路算好几遍。拿一张时间单做减法，再设计一组能复测的对照。"
+  },
+  {
+    "id": "network-03-cf-cache-status",
+    "station": "缓存港",
+    "minutes": 3,
+    "title": "橙色云朵亮了，为什么首页还是 DYNAMIC？",
+    "date": "2026-12-18",
+    "tags": [
+      "网络手记",
+      "Cloudflare",
+      "CDN",
+      "缓存"
+    ],
+    "summary": "拿首页、站台海报和一段样式表做对照。分清 MISS、DYNAMIC、BYPASS，再追一次看似命中、却仍然要等源站的请求。"
+  },
+  {
+    "id": "network-04-static-release",
+    "station": "发布台",
+    "minutes": 4,
+    "title": "清了 Cloudflare 缓存，为什么手机上还是昨天的首页？",
+    "date": "2026-12-18",
+    "tags": [
+      "网络手记",
+      "Cloudflare",
+      "GitHub Pages",
+      "静态站"
+    ],
+    "summary": "一次发布可能同时留下旧 HTML、新 CSS 和两张同名海报。按文件名能否代表内容分配缓存时间，给 Astro 静态站留一条可回退的更新路径。"
+  },
+  {
+    "id": "network-05-http3-quic",
+    "station": "快线站",
+    "minutes": 4,
+    "title": "还没连上网站，HTTP/3 测试就失败了",
+    "date": "2026-12-18",
+    "tags": [
+      "网络手记",
+      "Cloudflare",
+      "HTTP/3",
+      "QUIC"
+    ],
+    "summary": "一次真实的 curl 报错，牵出三个很容易混在一起的问题。工具会不会说 HTTP/3，连接最终用了什么协议，以及它到底帮哪一部分请求省了时间。"
+  },
+  {
+    "id": "network-06-lcp-fonts",
+    "station": "首屏塔",
+    "minutes": 4,
+    "title": "海报只有 385 KiB，怎么给它配了一兆的字？",
+    "date": "2026-12-18",
+    "tags": [
+      "网络手记",
+      "Cloudflare",
+      "Web 性能",
+      "字体"
+    ],
+    "summary": "拿这座像素站台做了一次对照实验。同一张手机海报、同一行问候，改动字体加载顺序后，冷加载的字体请求从 11 个减到 3 个。"
+  },
+  {
+    "id": "gpt-relay-inspector-forensics",
+    "station": "探针港",
+    "minutes": 5,
+    "title": "给 OpenAI 兼容接口做一次全身体检：GPT Relay Inspector 探针设计拆解",
+    "date": "2026-12-06",
+    "tags": [
+      "模型中转",
+      "协议取证",
+      "开源工具"
+    ],
+    "summary": "前阵子聊过怎么用动态随机熵揪出掺水模型，这篇进一步拆解开源项目 GPT Relay Inspector v2.2.1 的完整探针工程：20 项原子测试、四段流式逐帧示波、双轴正交裁决树，以及一套不靠品牌白名单的中立计费对账口径。"
+  },
+  {
+    "id": "ai-client-boundary-security",
+    "station": "边界台",
+    "minutes": 5,
+    "title": "当 System Prompt 不再是保险箱：桌面 AI 客户端的提示词边界与纵深防御",
+    "date": "2026-11-12",
+    "tags": [
+      "AI 安全",
+      "客户端架构",
+      "纵深防御"
+    ],
+    "summary": "很多桌面 AI 客户端把核心规则和安全限制写进几万字的 System Prompt 里。从软件架构与安全边界视角剖析：为什么客户端侧的提示词天生无法充当信任边界，以及真正靠谱的 AI 应用该如何构建提示词之外的纵深防御。"
+  },
+  {
+    "id": "team-subscription-grey-market",
+    "station": "算力湾",
+    "minutes": 5,
+    "title": "低至一折的共享算力背后：拆解 Team 订阅灰产链路与避坑指南",
+    "date": "2026-10-19",
+    "tags": [
+      "行业观察",
+      "风控分析",
+      "模型中转"
+    ],
+    "summary": "为什么有些第三方中转站敢把昂贵的旗舰模型标出 0.01x 到 0.05x 的魔幻倍率？从行业观察与风控视角，拆解 Team 共享订阅背后的“起号、养号、按比例升级与宽限期套利”经济账，以及普通用户该如何识别这些高危陷阱。"
+  },
+  {
+    "id": "model-proxy-entropy-probe",
+    "station": "验真灯塔",
+    "minutes": 5,
+    "title": "在模型中转的世界里，怎么辨别一只“掺水”的模型",
+    "date": "2026-09-25",
+    "tags": [
+      "模型中转",
+      "AI 网关",
+      "工程杂谈"
+    ],
+    "summary": "花着旗舰模型的钱，背后的回答却越看越像隔壁的轻量版？聊聊第三方模型中转生态里的静默降级与假流式现象，以及我用缓存保活、意图路由和动态随机熵探针搭起来的一套“验真”小手段。"
+  },
+  {
+    "id": "gateway-queue-timeout",
+    "station": "调度台",
+    "minutes": 5,
+    "title": "网关放行之后：一次自部署推理排队超时的排障手记",
+    "date": "2026-09-04",
+    "tags": [
+      "AI 网关",
+      "推理调度",
+      "排障手记"
+    ],
+    "summary": "HTTP 200 还没吐出第一个字，连接就先断了。复盘一次自建大模型推理网关在高并发长上下文场景下“放行即超时”的排障经过：从实例感知路由、KV Cache 亲和，到槽位准入限流与 32K max_tokens 护栏。"
+  },
+  {
+    "id": "coop-desktop-ui-tree",
+    "station": "控件站",
+    "minutes": 5,
+    "title": "不靠截屏，用控件树给桌面 AI 装上眼睛",
+    "date": "2026-08-14",
+    "tags": [
+      "桌面 Agent",
+      "Coop",
+      "小玩意"
+    ],
+    "summary": "纯靠截屏喂多模态模型来操作桌面，不仅慢、费 token，还总在高分屏和弹窗里点偏。记录自建桌面 GUI Agent（Coop）时，改用语义控件树快照与 MD5 状态哈希缓存的思路与取舍。"
+  },
+  {
+    "id": "sqlite-hybrid-rag-kb",
+    "station": "藏书阁",
+    "minutes": 4,
+    "title": "把四百万条社区讨论装进单个 SQLite：三层混合检索与离线知识库手记",
+    "date": "2026-07-24",
+    "tags": [
+      "本地 RAG",
+      "SQLite",
+      "检索工程"
+    ],
+    "summary": "当技术社区的站内搜索越来越难用，不如把公开讨论搬回本地单文件 SQLite。记录一套索引 55 万话题与 420 万回复的轻量检索架构：unicode61 中文预分词、trigram 精确子串兜底、向量 RRF 融合，以及一路踩过的字段陷阱。"
+  }
+]
